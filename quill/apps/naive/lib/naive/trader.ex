@@ -73,6 +73,21 @@ defmodule Naive.Trader do
   end
 
   def handle_info(
+    %Streamer.Binance.TradeEvent{
+      buyer_order_id: order_id
+    },
+    %State{
+      buy_order: %Binance.OrderResponse{
+        order_id: order_id, # <= confirms that it's event for buy order
+        status: "FILLED" # <= confirms buy order filled
+      },
+      sell_order: %Binance.OrderResponse{} # <= confirms sell order placed
+    } = state
+  ) do
+  {:noreply, state}
+  end
+
+  def handle_info(
         %TradeEvent{
           buyer_order_id: order_id
         },
