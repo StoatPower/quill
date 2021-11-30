@@ -1,6 +1,7 @@
 defmodule Naive.Leader do
   use GenServer
 
+  alias Decimal, as: D
   alias Naive.Trader
 
   require Logger
@@ -118,7 +119,10 @@ defmodule Naive.Leader do
   end
 
   defp fresh_trader_state(settings) do
-    struct(Trader.State, settings)
+    %{
+      struct(Trader.State, settings)
+      | budget: D.div(settings.budget, settings.chunks)
+    }
   end
 
   defp fetch_symbol_settings(symbol) do
@@ -133,8 +137,8 @@ defmodule Naive.Leader do
         # -0.12% for quick testing
         profit_interval: "-0.0012",
         tick_size: tick_size
-      }
-    , symbol_filters
+      },
+      symbol_filters
     )
   end
 
