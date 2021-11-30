@@ -12,8 +12,7 @@ defmodule Naive.Application do
       # {Naive.Worker, arg}
       {
         DynamicSupervisor,
-        strategy: :one_for_one,
-        name: Naive.DynamicSymbolSupervisor
+        strategy: :one_for_one, name: Naive.DynamicSymbolSupervisor
       }
     ]
 
