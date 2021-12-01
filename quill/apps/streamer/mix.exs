@@ -26,7 +26,8 @@ defmodule Streamer.MixProject do
   # Run "mix help deps" to learn about dependencies.
   defp deps do
     [
-      {:binance, "~> 1.0"}, # <= used to retrieve symbols list
+      # <= used to retrieve symbols list
+      {:binance, "~> 1.0"},
       {:ecto_sql, "~> 3.7.1"},
       {:ecto_enum, "~> 1.4"},
       {:jason, "~> 1.2.2"},
