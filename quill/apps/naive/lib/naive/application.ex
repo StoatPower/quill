@@ -11,10 +11,7 @@ defmodule Naive.Application do
       # Starts a worker by calling: Naive.Worker.start_link(arg)
       # {Naive.Worker, arg}
       {Naive.Repo, []},
-      {
-        DynamicSupervisor,
-        strategy: :one_for_one, name: Naive.DynamicSymbolSupervisor
-      }
+      {Naive.DynamicSymbolSupervisor, []}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
