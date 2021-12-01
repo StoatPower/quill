@@ -153,7 +153,7 @@ defmodule Naive.Leader do
         new_traders =
           if settings.status == "shutdown" do
             Logger.warn(
-              "The leader won't start a new tradr on #{symbol} " <>
+              "The leader won't start a new trader on #{symbol} " <>
                 "as symbol is in the 'shutdown' state"
             )
 
