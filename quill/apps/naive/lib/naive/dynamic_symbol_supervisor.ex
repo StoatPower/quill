@@ -79,7 +79,7 @@ defmodule Naive.DynamicSymbolSupervisor do
   defp fetch_symbols_to_trade do
     Repo.all(
       from(s in Settings,
-        where: s.status = "on",
+        where: s.status == "on",
         select: s.symbol
       )
     )
