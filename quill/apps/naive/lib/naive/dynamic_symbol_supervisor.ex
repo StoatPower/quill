@@ -16,6 +16,11 @@ defmodule Naive.DynamicSymbolSupervisor do
     DynamicSupervisor.init(strategy: :one_for_one)
   end
 
+  def autostart_trading do
+    fetch_symbols_to_trade()
+    |> Enum.map(&start_trading/1)
+  end
+
   def start_trading(symbol) when is_binary(symbol) do
     symbol = String.upcase(symbol)
 
@@ -68,6 +73,15 @@ defmodule Naive.DynamicSymbolSupervisor do
     DynamicSupervisor.start_child(
       Naive.DynamicSymbolSupervisor,
       {Naive.SymbolSupervisor, symbol}
+    )
+  end
+
+  defp fetch_symbols_to_trade do
+    Repo.all(
+      from(s in Settings,
+        where: s.status = "on",
+        select: s.symbol
+      )
     )
   end
 end
