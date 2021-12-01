@@ -30,6 +30,25 @@ defmodule Streamer.DynamicStreamerSupervisor do
     end
   end
 
+  def stop_streaming(symbol) when is_binary(symbol) do
+    case get_pid(symbol) do
+      nil ->
+        Logger.warn("Streaming on #{symbol} already stopped")
+        {:ok, _settings} = update_streaming_status(symbol, "off")
+
+      pid ->
+        Logger.info("Stopped streaming on #{symbol}")
+
+        :ok =
+          DynamicSupervisor.terminate_child(
+            Streamer.DynamicStreamerSupervisor,
+            pid
+          )
+
+        {:ok, _settings} = update_streaming_status(symbol, "off")
+    end
+  end
+
   defp get_pid(symbol) do
     Process.whereis(:"Elixir.Streamer.Binance-#{symbol}")
   end
