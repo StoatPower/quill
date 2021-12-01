@@ -11,6 +11,7 @@ defmodule Naive.Trader do
 
   defmodule State do
     @enforce_keys [
+      :id,
       :symbol,
       :budget,
       :buy_down_interval,
@@ -21,6 +22,7 @@ defmodule Naive.Trader do
       :step_size
     ]
     defstruct [
+      :id,
       :symbol,
       :budget,
       :buy_order,
@@ -38,10 +40,10 @@ defmodule Naive.Trader do
     GenServer.start_link(__MODULE__, state)
   end
 
-  def init(%State{symbol: symbol} = state) do
+  def init(%State{id: id, symbol: symbol} = state) do
     symbol = String.upcase(symbol)
 
-    Logger.info("Initializing new trader for #{symbol}")
+    Logger.info("Initializing new trader(#{id}) for #{symbol}")
 
     Phoenix.PubSub.subscribe(
       Streamer.PubSub,
@@ -54,6 +56,7 @@ defmodule Naive.Trader do
   def handle_info(
         %TradeEvent{price: price},
         %State{
+          id: id,
           symbol: symbol,
           budget: budget,
           buy_order: nil,
@@ -66,7 +69,9 @@ defmodule Naive.Trader do
 
     quantity = calculate_quantity(budget, price, step_size)
 
-    Logger.info("Placing BUY order for #{symbol} @ #{price}, quantity: #{quantity}")
+    Logger.info(
+      "Trader(#{id}) is placing BUY order for #{symbol} @ #{price}, quantity: #{quantity}"
+    )
 
     {:ok, %Binance.OrderResponse{} = order} =
       @binance_client.order_limit_buy(symbol, quantity, price, "GTC")
@@ -77,18 +82,21 @@ defmodule Naive.Trader do
   end
 
   def handle_info(
-    %Streamer.Binance.TradeEvent{
-      buyer_order_id: order_id
-    },
-    %State{
-      buy_order: %Binance.OrderResponse{
-        order_id: order_id, # <= confirms that it's event for buy order
-        status: "FILLED" # <= confirms buy order filled
-      },
-      sell_order: %Binance.OrderResponse{} # <= confirms sell order placed
-    } = state
-  ) do
-  {:noreply, state}
+        %Streamer.Binance.TradeEvent{
+          buyer_order_id: order_id
+        },
+        %State{
+          buy_order: %Binance.OrderResponse{
+            # <= confirms that it's event for buy order
+            order_id: order_id,
+            # <= confirms buy order filled
+            status: "FILLED"
+          },
+          # <= confirms sell order placed
+          sell_order: %Binance.OrderResponse{}
+        } = state
+      ) do
+    {:noreply, state}
   end
 
   def handle_info(
@@ -96,13 +104,15 @@ defmodule Naive.Trader do
           buyer_order_id: order_id
         },
         %State{
+          id: id,
           symbol: symbol,
-          buy_order: %Binance.OrderResponse{
-            price: buy_price,
-            order_id: order_id,
-            orig_qty: quantity,
-            transact_time: timestamp
-          } = buy_order,
+          buy_order:
+            %Binance.OrderResponse{
+              price: buy_price,
+              order_id: order_id,
+              orig_qty: quantity,
+              transact_time: timestamp
+            } = buy_order,
           profit_interval: profit_interval,
           tick_size: tick_size
         } = state
@@ -121,7 +131,7 @@ defmodule Naive.Trader do
         sell_price = calculate_sell_price(buy_price, profit_interval, tick_size)
 
         Logger.info(
-          "Buy order filled, placing SELL order for " <>
+          "Buy order filled, trader(#{id}) is placing a SELL order for " <>
             "#{symbol} @ #{sell_price}), quantity: #{quantity}"
         )
 
@@ -130,9 +140,8 @@ defmodule Naive.Trader do
 
         {:ok, %{state | buy_order: buy_order, sell_order: order}}
       else
-        Logger.info("Buy order partially filled")
+        Logger.info("Trader(#{id})'s BUY order partially filled for #{symbol}")
         {:ok, %{state | buy_order: buy_order}}
-
       end
 
     Naive.Leader.notify(:trader_state_updated, new_state)
@@ -144,11 +153,15 @@ defmodule Naive.Trader do
           seller_order_id: order_id
         },
         %State{
+          id: id,
           symbol: symbol,
-          sell_order: %Binance.OrderResponse{
-            order_id: order_id,
-            transact_time: timestamp # `transact_time` to `get_order`
-          } = sell_order # to update order
+          # to update order
+          sell_order:
+            %Binance.OrderResponse{
+              order_id: order_id,
+              # `transact_time` to `get_order`
+              transact_time: timestamp
+            } = sell_order
         } = state
       ) do
     {:ok, %Binance.Order{} = current_sell_order} =
@@ -161,30 +174,31 @@ defmodule Naive.Trader do
     sell_order = %{sell_order | status: current_sell_order.status}
 
     if sell_order.status == "FILLED" do
-      Logger.info("Trade finished, trader will now exit")
+      Logger.info("Trader(#{id}) finished trade cycle for #{symbol}, trader will now exit")
       {:stop, :normal, state}
     else
-      Logger.info("Sell order partially filled")
+      Logger.info("Trader(#{id})'s SELL order partially filled for #{symbol}")
       new_state = %{state | sell_order: sell_order}
       {:noreply, new_state}
     end
   end
 
   def handle_info(
-    %TradeEvent{
-      price: current_price
-    },
-    %State{
-      symbol: symbol,
-      buy_order: %Binance.OrderResponse{
-        price: buy_price
-      },
-      rebuy_interval: rebuy_interval,
-      rebuy_notified: false
-    } = state
-  ) do
+        %TradeEvent{
+          price: current_price
+        },
+        %State{
+          id: id,
+          symbol: symbol,
+          buy_order: %Binance.OrderResponse{
+            price: buy_price
+          },
+          rebuy_interval: rebuy_interval,
+          rebuy_notified: false
+        } = state
+      ) do
     if trigger_rebuy?(buy_price, current_price, rebuy_interval) do
-      Logger.info("Rebuy triggered for #{symbol} trader")
+      Logger.info("Rebuy triggered for #{symbol} trader(#{id})")
       new_state = %{state | rebuy_notified: true}
       Naive.Leader.notify(:rebuy_triggered, new_state)
       {:noreply, new_state}
@@ -254,6 +268,6 @@ defmodule Naive.Trader do
         D.mult(buy_price, rebuy_interval)
       )
 
-      D.lt?(current_price, rebuy_price)
+    D.lt?(current_price, rebuy_price)
   end
 end

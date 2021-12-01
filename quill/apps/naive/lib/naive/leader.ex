@@ -77,10 +77,10 @@ defmodule Naive.Leader do
   end
 
   def handle_call(
-    {:rebuy_triggered, new_trader_state},
-    {trader_pid, _},
-    %{traders: traders, symbol: symbol, settings: settings} = state
-  ) do
+        {:rebuy_triggered, new_trader_state},
+        {trader_pid, _},
+        %{traders: traders, symbol: symbol, settings: settings} = state
+      ) do
     case Enum.find_index(traders, &(&1.pid == trader_pid)) do
       nil ->
         Logger.warn("Rebuy triggered by trader that leader is not aware of")
@@ -154,7 +154,8 @@ defmodule Naive.Leader do
   defp fresh_trader_state(settings) do
     %{
       struct(Trader.State, settings)
-      | budget: D.div(settings.budget, settings.chunks),
+      | id: :os.system_time(:millisecond),
+        budget: D.div(settings.budget, settings.chunks),
         rebuy_notified: false
     }
   end
