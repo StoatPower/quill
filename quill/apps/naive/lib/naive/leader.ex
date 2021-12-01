@@ -89,7 +89,7 @@ defmodule Naive.Leader do
       index ->
         old_trader_data = Enum.at(traders, index)
         new_trader_data = %{old_trader_data | :state => new_trader_state}
-        updated_traders = List.replce_at(traders, index, new_trader_data)
+        updated_traders = List.replace_at(traders, index, new_trader_data)
 
         updated_traders =
           if settings.chunks == length(traders) do
