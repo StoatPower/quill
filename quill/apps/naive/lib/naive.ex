@@ -16,7 +16,7 @@ defmodule Naive do
     |> DynamicSymbolSupervisor.stop_worker()
   end
 
-  defdelegate shutdown_trading(symbol) do
+  def shutdown_trading(symbol) do
     symbol
     |> String.upcase()
     |> DynamicSymbolSupervisor.shutdown_worker()
