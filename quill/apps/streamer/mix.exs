@@ -28,6 +28,7 @@ defmodule Streamer.MixProject do
     [
       # <= used to retrieve symbols list
       {:binance, "~> 1.0"},
+      {:core, in_umbrella: true},
       {:ecto_sql, "~> 3.7.1"},
       {:ecto_enum, "~> 1.4"},
       {:jason, "~> 1.2.2"},
