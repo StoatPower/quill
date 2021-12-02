@@ -24,7 +24,7 @@ defmodule Core.ServiceSupervisor do
         )
       end
 
-      def start_workers(symbol) when is_binary(symbol) do
+      def start_worker(symbol) when is_binary(symbol) do
         Core.ServiceSupervisor.start_worker(
           symbol,
           unquote(repo),
