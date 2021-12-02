@@ -116,13 +116,6 @@ defmodule Core.ServiceSupervisor do
     |> repo.update()
   end
 
-  defp start_symbol_supervisor(symbol) do
-    DynamicSupervisor.start_child(
-      Naive.DynamicSymbolSupervisor,
-      {Naive.SymbolSupervisor, symbol}
-    )
-  end
-
   defp fetch_symbols_to_start(repo, schema) do
     repo.all(
       from(s in schema,
