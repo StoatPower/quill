@@ -1,4 +1,4 @@
-defmodule DataWarehouse.Schema.Settings do
+defmodule DataWarehouse.Schema.SubscriberSettings do
   use Ecto.Schema
 
   alias DataWarehouse.Schema.SubscriberStatusEnum
