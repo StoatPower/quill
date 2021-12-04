@@ -1,4 +1,7 @@
 defmodule Core.ServiceSupervisor do
+  # TODO - remove and replace with Registry as that approach is
+  # much better for managing a list of processes
+
   require Logger
 
   import Ecto.Query, only: [from: 2]
