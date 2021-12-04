@@ -3,7 +3,9 @@ defmodule DataWarehouse do
   Documentation for `DataWarehouse`.
   """
 
-  def start_storing(steam, symbol) do
+  alias DataWarehouse.Subscriber.DynamicSupervisor
+
+  def start_storing(stream, symbol) do
     to_topic(stream, symbol)
     |> DynamicSupervisor.start_worker()
   end

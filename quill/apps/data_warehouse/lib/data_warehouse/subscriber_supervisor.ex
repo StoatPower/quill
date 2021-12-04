@@ -14,10 +14,9 @@ defmodule DataWarehouse.SubscriberSupervisor do
       {Registry, [keys: :unique, name: @registry]},
       {DynamicSupervisor, []},
       {Task,
-        fn ->
-          DynamicSupervisor.autostart_workers()
-        end
-      }
+       fn ->
+         DynamicSupervisor.autostart_workers()
+       end}
     ]
 
     Supervisor.init(children, strategy: :rest_for_one)
