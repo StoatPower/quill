@@ -3,16 +3,19 @@ defmodule DataWarehouse do
   Documentation for `DataWarehouse`.
   """
 
-  @doc """
-  Hello world.
+  def start_storing(steam, symbol) do
+    to_topic(stream, symbol)
+    |> DynamicSupervisor.start_worker()
+  end
 
-  ## Examples
+  def stop_storing(stream, symbol) do
+    to_topic(stream, symbol)
+    |> DynamicSupervisor.stop_worker()
+  end
 
-      iex> DataWarehouse.hello()
-      :world
-
-  """
-  def hello do
-    :world
+  defp to_topic(stream, symbol) do
+    [stream, symbol]
+    |> Enum.map(&String.upcase/1)
+    |> Enum.join(":")
   end
 end
