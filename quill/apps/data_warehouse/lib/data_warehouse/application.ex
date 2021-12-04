@@ -10,12 +10,13 @@ defmodule DataWarehouse.Application do
     children = [
       # Starts a worker by calling: DataWarehouse.Worker.start_link(arg)
       # {DataWarehouse.Worker, arg}
-      {DataWarehouse.Repo, []}
+      {DataWarehouse.Repo, []},
+      {DataWarehouse.SubscriberSupervisor, []}
     ]
 
     # See https://hexdocs.pm/elixir/Supervisor.html
     # for other strategies and supported options
-    opts = [strategy: :one_for_one, name: DataWarehouse.Supervisor]
+    opts = [strategy: :one_for_one, name: __MODULE__]
     Supervisor.start_link(children, opts)
   end
 end
