@@ -19,11 +19,11 @@ defmodule DataWarehouse.Publisher do
     symbol = String.upcase(symbol)
 
     from_ts =
-      "#{from}T00:00:00:000Z"
+      "#{from}T00:00:00.000Z"
       |> convert_to_ms()
 
     to_ts =
-      "#{to}T23:59:59:000Z"
+      "#{to}T23:59:59.000Z"
       |> convert_to_ms()
 
     DataWarehouse.Repo.transaction(
