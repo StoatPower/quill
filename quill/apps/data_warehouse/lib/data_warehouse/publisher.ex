@@ -50,7 +50,7 @@ defmodule DataWarehouse.Publisher do
       timeout: :infinity
     )
 
-    Logger.info("Publishder finished streaming trade events")
+    Logger.info("Publisher finished streaming trade events")
   end
 
   defp publish_trade_event(%DataWarehouse.Schema.TradeEvent{} = trade_event) do

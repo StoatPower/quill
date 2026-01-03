@@ -22,19 +22,14 @@ defmodule Naive.Leader do
               state: nil
   end
 
+  ### API
+
   def start_link(symbol) do
     GenServer.start_link(
       __MODULE__,
       symbol,
       name: :"#{__MODULE__}-#{symbol}"
     )
-  end
-
-  def init(symbol) do
-    {:ok,
-     %State{
-       symbol: symbol
-     }, {:continue, :start_traders}}
   end
 
   def notify(:trader_state_updated, trader_state) do
@@ -56,6 +51,15 @@ defmodule Naive.Leader do
       :"#{__MODULE__}-#{settings.symbol}",
       {:update_settings, settings}
     )
+  end
+
+  ### Server Callbacks
+
+  def init(symbol) do
+    {:ok,
+     %State{
+       symbol: symbol
+     }, {:continue, :start_traders}}
   end
 
   def handle_continue(:start_traders, %{symbol: symbol} = state) do
